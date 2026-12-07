@@ -6,10 +6,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="signal-channel-s-apple-touch.png">
 <link rel="icon" href="signal-channel-s.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="signal-channel-s.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The Signal">
+<meta name="theme-color" content="#ffffff">
 <title>The Signal - AI · Privacy · Surveillance</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* --muted is the secondary-text gray; both values pass WCAG AA (4.5:1). */
+  :root { color-scheme: light; background: #fff; --muted: #707070; }
+  html.dark { color-scheme: dark; background: #111; --muted: #8a8a8a; }
 
   body {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -51,7 +59,7 @@
 
   .tagline {
     font-size: 11px;
-    color: #888;
+    color: var(--muted);
     font-style: italic;
   }
 
@@ -86,7 +94,7 @@
 
   .last-updated {
     font-size: 10px;
-    color: #aaa;
+    color: var(--muted);
   }
 
   /* ── Time Filter Bar ── */
@@ -155,7 +163,7 @@
     letter-spacing: 0.3px;
   }
 
-  .feed-title.reddit-title { color: #ff4500; }
+  .feed-title.reddit-title { color: #cc3a00; }
   .feed-title.hot-title { color: #c00; }
 
   .feed-link {
@@ -190,7 +198,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
-    color: #999;
+    color: var(--muted);
   }
 
   /* ── Feed Items ── */
@@ -210,55 +218,68 @@
   }
 
   .feed-item a:hover { background: #f5f5f5; color: #c00; }
-  .feed-item a:visited { color: #888; }
+  .feed-item a:visited { color: var(--muted); }
 
-  .feed-item .item-age { font-size: 10px; color: #aaa; margin-left: 4px; }
-  .feed-item .item-source { font-size: 9px; color: #b0b0b0; margin-left: 4px; font-style: italic; }
-  .feed-item .item-score { font-size: 10px; color: #ff4500; margin-left: 4px; font-weight: 600; }
-  .feed-item .item-comments { font-size: 10px; color: #aaa; margin-left: 3px; }
+  .feed-item .item-age { font-size: 10px; color: var(--muted); margin-left: 4px; }
+  .feed-item .item-source { font-size: 9px; color: var(--muted); margin-left: 4px; font-style: italic; }
 
   /* ── Keyword Highlights ── */
   .kw { font-weight: 700; }
   .kw-red { color: #c00; }
-  .kw-orange { color: #e67300; }
+  .kw-orange { color: #b35900; }
   .kw-blue { color: #1a6dcc; }
 
   /* ── Loading / Error ── */
-  .feed-loading { padding: 12px 10px; color: #999; font-size: 11px; font-style: italic; }
+  .feed-loading { padding: 12px 10px; color: var(--muted); font-size: 11px; font-style: italic; }
   .feed-error { padding: 12px 10px; color: #c00; font-size: 11px; }
+  .feed-retry {
+    margin-left: 6px;
+    background: none;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* Tapping a column header reveals the health status (tooltips don't show on touch). */
+  .feed-header-left { cursor: default; }
+  .health-text { display: none; font-size: 10px; font-weight: 400; color: var(--muted); }
+  .feed-header.show-status .health-text { display: inline; }
+  .hot-note { font-size: 9px; color: var(--muted); }
 
   /* ── No results after filter ── */
   .feed-empty-filter {
     padding: 12px 10px;
-    color: #bbb;
+    color: var(--muted);
     font-size: 11px;
     font-style: italic;
     display: none;
   }
 
   /* ── Dark Mode ── */
-  body.dark { background: #111; color: #ccc; }
-  body.dark .header { border-bottom-color: #333; }
-  body.dark .site-name { color: #e44; }
-  body.dark .feed-column { border-right-color: #2a2a2a; border-bottom-color: #2a2a2a; }
-  body.dark .feed-header { background: #1a1a1a; border-bottom-color: #2a2a2a; }
-  body.dark .feed-title { color: #ddd; }
-  body.dark .section-divider { background: #1a1a1a; border-bottom-color: #2a2a2a; color: #666; }
-  body.dark .feed-item { border-bottom-color: #1e1e1e; }
-  body.dark .feed-item a { color: #bbb; }
-  body.dark .feed-item a:visited { color: #666; }
-  body.dark .feed-item a:hover { background: #1a1a1a; color: #e44; }
-  body.dark .kw-red { color: #f55; }
-  body.dark .kw-orange { color: #f90; }
-  body.dark .kw-blue { color: #5aadff; }
-  body.dark .header-controls button { border-color: #444; color: #aaa; }
-  body.dark .header-controls button:hover { background: #222; border-color: #666; }
-  body.dark .header-controls button.active { background: #ddd; color: #111; border-color: #ddd; }
-  body.dark .time-filter { border-color: #444; }
-  body.dark .time-filter button { border-right-color: #444; }
+  html.dark body { background: #111; color: #ccc; }
+  html.dark .header { border-bottom-color: #333; }
+  html.dark .site-name { color: #e44; }
+  html.dark .feed-column { border-right-color: #2a2a2a; border-bottom-color: #2a2a2a; }
+  html.dark .feed-header { background: #1a1a1a; border-bottom-color: #2a2a2a; }
+  html.dark .feed-title { color: #ddd; }
+  html.dark .section-divider { background: #1a1a1a; border-bottom-color: #2a2a2a; }
+  html.dark .feed-item { border-bottom-color: #1e1e1e; }
+  html.dark .feed-item a { color: #bbb; }
+  html.dark .feed-item a:hover { background: #1a1a1a; color: #e44; }
+  html.dark .kw-red { color: #f55; }
+  html.dark .kw-orange { color: #f90; }
+  html.dark .kw-blue { color: #5aadff; }
+  html.dark .header-controls button { border-color: #444; color: #aaa; }
+  html.dark .header-controls button:hover { background: #222; border-color: #666; }
+  html.dark .header-controls button.active { background: #ddd; color: #111; border-color: #ddd; }
+  html.dark .time-filter { border-color: #444; }
+  html.dark .time-filter button { border-right-color: #444; }
 
   /* ── Compact Mode ── */
-  body.compact .feed-item a { padding: 3px 10px; font-size: 11.5px; }
+  html.compact .feed-item a { padding: 3px 10px; font-size: 11.5px; }
 
   /* ── Dead Drop ── */
   .dead-drop {
@@ -280,12 +301,12 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.2px;
-    color: #999;
+    color: var(--muted);
   }
 
   .dead-drop-day {
     font-size: 10px;
-    color: #bbb;
+    color: var(--muted);
     margin-left: auto;
   }
 
@@ -312,10 +333,10 @@
 
   .dead-drop-link:hover { text-decoration: underline; }
 
-  body.dark .dead-drop { border-top-color: #333; }
-  body.dark .dead-drop-title { color: #e44; }
-  body.dark .dead-drop-text { color: #aaa; }
-  body.dark .dead-drop-link { color: #5aadff; }
+  html.dark .dead-drop { border-top-color: #333; }
+  html.dark .dead-drop-title { color: #e44; }
+  html.dark .dead-drop-text { color: #aaa; }
+  html.dark .dead-drop-link { color: #5aadff; }
 
   /* ── Responsive ── */
   @media (max-width: 768px) {
@@ -326,6 +347,10 @@
      count never drops as the window gets wider. */
   @media (min-width: 1120px) { .feed-grid { grid-template-columns: repeat(3, 1fr); } }
   @media (min-width: 1800px) { .feed-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (pointer: coarse) {
+    .header-controls button { padding: 7px 10px; font-size: 12px; }
+    .time-filter button { padding: 7px 9px; font-size: 11px; }
+  }
   /* Match Local's iOS Home Screen fix: safe clearance and a painted top edge. */
   @media (max-width: 768px) {
     .home-screen-app .header {
@@ -340,51 +365,66 @@
       pointer-events: none;
       z-index: 10000;
     }
-    .home-screen-app body.dark::before { background: #111; }
+    html.home-screen-app.dark body::before { background: #111; }
     /* Pin sticky column headers below that painted strip, not under it. */
     .home-screen-app .feed-header { top: max(12px, env(safe-area-inset-top, 0px)); }
   }
 </style>
 <script>
-// Detect Home Screen mode before paint, including Safari's alternate flag.
-if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
-  document.documentElement.classList.add('home-screen-app');
-}
+// Runs before first paint so the page never flashes the wrong theme.
+(function () {
+  const root = document.documentElement;
+  // Detect Home Screen mode, including Safari's alternate flag.
+  if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) {
+    root.classList.add('home-screen-app');
+  }
+  let savedDark = null, savedCompact = null;
+  try {
+    savedDark = localStorage.getItem('thesignal-dark');
+    savedCompact = localStorage.getItem('thesignal-compact');
+  } catch {}
+  // No saved choice = follow the system's light/dark setting.
+  const dark = savedDark === 'true' || (savedDark === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('dark', dark);
+  root.classList.toggle('compact', savedCompact === 'true');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#111111' : '#ffffff';
+})();
 </script>
 </head>
 <body>
 
-<div class="header">
+<header class="header">
   <div class="header-left">
     <a href="#" class="site-name" onclick="location.reload(); return false;">The Signal</a>
     <span class="tagline">AI · Privacy · Surveillance</span>
   </div>
   <div class="header-controls">
-    <div class="time-filter" id="timeFilter">
-      <button onclick="setTimeFilter(6)" id="tf-6">6h</button>
-      <button onclick="setTimeFilter(12)" id="tf-12">12h</button>
-      <button onclick="setTimeFilter(24)" id="tf-24">24h</button>
-      <button onclick="setTimeFilter(0)" id="tf-0" class="active">All</button>
+    <div class="time-filter" id="timeFilter" role="group" aria-label="Show items from the last">
+      <button type="button" onclick="setTimeFilter(6)" id="tf-6" aria-pressed="false" aria-label="6 hours">6h</button>
+      <button type="button" onclick="setTimeFilter(12)" id="tf-12" aria-pressed="false" aria-label="12 hours">12h</button>
+      <button type="button" onclick="setTimeFilter(24)" id="tf-24" aria-pressed="false" aria-label="24 hours">24h</button>
+      <button type="button" onclick="setTimeFilter(0)" id="tf-0" class="active" aria-pressed="true" aria-label="All time">All</button>
     </div>
-    <button onclick="toggleDark()" id="darkBtn">Dark</button>
-    <button onclick="toggleCompact()" id="compactBtn">Compact</button>
-    <button onclick="togglePaywall()" id="paywallBtn" title="Open paywalled articles (Fast Company, Wired, NYT, WSJ, etc.) through removepaywall.com">🔓 Paywall</button>
-    <button onclick="refreshAll()">↻ Refresh</button>
-    <span class="last-updated" id="lastUpdated"></span>
+    <button type="button" onclick="toggleDark()" id="darkBtn" aria-pressed="false">Dark</button>
+    <button type="button" onclick="toggleCompact()" id="compactBtn" aria-pressed="false">Compact</button>
+    <button type="button" onclick="togglePaywall()" id="paywallBtn" aria-pressed="false" title="Open paywalled articles (Fast Company, Wired, NYT, WSJ, etc.) through removepaywall.com">🔓 Paywall</button>
+    <button type="button" onclick="refreshAll()">↻ Refresh</button>
+    <span class="last-updated" id="lastUpdated" aria-live="polite"></span>
   </div>
-</div>
+</header>
 
-<div class="feed-grid" id="feedGrid"></div>
+<main class="feed-grid" id="feedGrid"></main>
 
-<div class="dead-drop" id="deadDrop">
+<aside class="dead-drop" id="deadDrop" aria-label="Dead Drop">
   <div class="dead-drop-header">
-    <span class="dead-drop-label">Dead Drop</span>
+    <h2 class="dead-drop-label">Dead Drop</h2>
     <span class="dead-drop-day" id="deadDropDay"></span>
   </div>
   <div class="dead-drop-title" id="deadDropTitle"></div>
   <div class="dead-drop-text" id="deadDropText"></div>
   <a class="dead-drop-link" id="deadDropLink" href="#" target="_blank" rel="noopener">Read more</a>
-</div>
+</aside>
 
 <script>
 // ═══════════════════════════════════════════
@@ -457,10 +497,11 @@ const HOT_QUERIES = [
   'FISA court surveillance'
 ];
 
+// Your own Cloudflare Worker first; allorigins is a public fallback that works
+// intermittently. (Corsfix and corsproxy.io were removed: both now refuse this
+// site — "domain not registered" / "API key required".)
 const CORS_PROXIES = [
   url => `https://rss-proxy.large-lake4645.workers.dev/?url=${encodeURIComponent(url)}`,
-  url => `https://proxy.corsfix.com/?${url}`,
-  url => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
   url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
 ];
 
@@ -523,10 +564,15 @@ function highlightKeywords(text) {
 let currentTimeFilter = 0; // 0 = All, 6, 12, 24
 
 function setTimeFilter(hours) {
+  if (![0, 6, 12, 24].includes(hours)) hours = 0;
   currentTimeFilter = hours;
+  storeSet('thesignal-timefilter', hours);
   // Update button states
-  document.querySelectorAll('.time-filter button').forEach(b => b.classList.remove('active'));
-  document.getElementById(`tf-${hours}`).classList.add('active');
+  document.querySelectorAll('.time-filter button').forEach(b => {
+    const on = b.id === `tf-${hours}`;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
   applyTimeFilter();
 }
 
@@ -607,6 +653,7 @@ function normalizeUrl(u) {
 // localStorage can throw (blocked storage, private modes); never let it stop the page.
 function storeGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function storeSet(key, value) { try { localStorage.setItem(key, String(value)); } catch {} }
+function storeRemove(key) { try { localStorage.removeItem(key); } catch {} }
 
 function itemLink(href, fullTitle, shownTitle, extras) {
   const url = safeUrl(href);
@@ -737,141 +784,164 @@ async function fetchRedditJSON(sub, { limit = 10 } = {}) {
 // FEED HEALTH TRACKING
 // ═══════════════════════════════════════════
 // health: 'green' = loaded + fresh, 'yellow' = loaded but stale (>24h), 'red' = failed
-function updateHealth(colId, status, newestItemDate) {
+function setHealth(colId, color, text) {
   const col = document.getElementById(colId);
-  if (!col) return;
-  const dot = col.querySelector('.health-dot');
+  const dot = col && col.querySelector('.health-dot');
   if (!dot) return;
+  dot.className = `health-dot health-${color}`;
+  dot.title = text;
+  dot.setAttribute('aria-label', text);
+  const label = col.querySelector('.health-text');
+  if (label) label.textContent = text;
+}
 
-  dot.className = 'health-dot';
-
-  if (status === 'error') {
-    dot.classList.add('health-red');
-    dot.title = 'Feed failed to load';
-    return;
-  }
-
+function updateHealth(colId, status, newestItemDate) {
+  if (status === 'error') return setHealth(colId, 'red', 'Feed failed to load');
   const newestTs = parseDate(newestItemDate);
-  if (newestTs) {
-    // Clamp so clock skew or future-dated items never read "-2h ago".
-    const hours = Math.max(0, Date.now() - newestTs) / (1000 * 60 * 60);
-    if (hours > 24) {
-      dot.classList.add('health-yellow');
-      dot.title = `Stale — newest item is ${Math.floor(hours)}h old`;
-    } else {
-      dot.classList.add('health-green');
-      dot.title = `Fresh — updated ${Math.floor(hours)}h ago`;
-    }
-  } else {
-    dot.classList.add('health-green');
-    dot.title = 'Loaded';
-  }
+  if (!newestTs) return setHealth(colId, 'green', 'Loaded');
+  // Clamp so clock skew or future-dated items never read "-2h ago".
+  const hours = Math.max(0, Date.now() - newestTs) / (1000 * 60 * 60);
+  if (hours > 24) setHealth(colId, 'yellow', `Stale — newest item is ${Math.floor(hours)}h old`);
+  else setHealth(colId, 'green', `Fresh — newest item ${Math.floor(hours)}h ago`);
 }
 
 // ═══════════════════════════════════════════
 // RENDER
 // ═══════════════════════════════════════════
+function columnHTML(id, title, titleClass, right) {
+  return `
+    <div class="feed-header">
+      <div class="feed-header-left">
+        <span class="health-dot" role="img" aria-label="Loading" title="Loading"></span>
+        <h2 class="feed-title ${titleClass}" id="${id}-title">${escapeHTML(title)}</h2>
+        <span class="health-text">Loading</span>
+      </div>
+      ${right}
+    </div>
+    <div class="feed-loading">${id === 'whats-hot' ? 'Scanning the wire…' : 'Loading…'}</div>
+    <div class="feed-empty-filter">No items in this timeframe</div>
+  `;
+}
+
+function addColumn(grid, id, title, titleClass, right) {
+  const col = document.createElement('section');
+  col.className = 'feed-column';
+  col.id = id;
+  col.setAttribute('aria-labelledby', `${id}-title`);
+  col.innerHTML = columnHTML(id, title, titleClass, right);
+  grid.appendChild(col);
+}
+
+function siteLink(feed) {
+  return `<a class="feed-link" href="${escapeHTML(feed.site)}" target="_blank" rel="noopener" aria-label="Open ${escapeHTML(feed.title)}">+</a>`;
+}
+
+// Builds the empty columns once. Later refreshes swap each column's articles in
+// place, so nothing disappears and the scroll position is kept.
 function renderGrid() {
   const grid = document.getElementById('feedGrid');
   grid.innerHTML = '';
 
-  // What's Hot
-  const hotCol = document.createElement('div');
-  hotCol.className = 'feed-column';
-  hotCol.id = 'whats-hot';
-  hotCol.innerHTML = `
-    <div class="feed-header">
-      <div class="feed-header-left">
-        <span class="health-dot"></span>
-        <span class="feed-title hot-title">🔥 What's Hot</span>
-      </div>
-      <span style="font-size:9px;color:#aaa;">across the web</span>
-    </div>
-    <div class="feed-loading">Scanning the wire…</div>
-    <div class="feed-empty-filter">No items in this timeframe</div>
-  `;
-  grid.appendChild(hotCol);
+  addColumn(grid, 'whats-hot', "🔥 What's Hot", 'hot-title', '<span class="hot-note">across the web</span>');
+  RSS_FEEDS.forEach((feed, i) => addColumn(grid, `feed-${i}`, feed.title, '', siteLink(feed)));
 
-  // RSS columns
-  RSS_FEEDS.forEach((feed, i) => {
-    const col = document.createElement('div');
-    col.className = 'feed-column';
-    col.id = `feed-${i}`;
-    col.innerHTML = `
-      <div class="feed-header">
-        <div class="feed-header-left">
-          <span class="health-dot"></span>
-          <span class="feed-title">${feed.title}</span>
-        </div>
-        <a class="feed-link" href="${feed.site}" target="_blank" rel="noopener">+</a>
-      </div>
-      <div class="feed-loading">Loading…</div>
-      <div class="feed-empty-filter">No items in this timeframe</div>
-    `;
-    grid.appendChild(col);
-  });
-
-  // Reddit divider
   const divider = document.createElement('div');
   divider.className = 'section-divider';
   divider.textContent = '📡 Reddit — Recent Posts';
   grid.appendChild(divider);
 
-  // Reddit columns
-  REDDIT_FEEDS.forEach((feed, i) => {
-    const col = document.createElement('div');
-    col.className = 'feed-column';
-    col.id = `reddit-${i}`;
-    col.innerHTML = `
-      <div class="feed-header">
-        <div class="feed-header-left">
-          <span class="health-dot"></span>
-          <span class="feed-title reddit-title">${feed.title}</span>
-        </div>
-        <a class="feed-link" href="${feed.site}" target="_blank" rel="noopener">+</a>
-      </div>
-      <div class="feed-loading">Loading…</div>
-      <div class="feed-empty-filter">No items in this timeframe</div>
-    `;
-    grid.appendChild(col);
-  });
+  REDDIT_FEEDS.forEach((feed, i) => addColumn(grid, `reddit-${i}`, feed.title, 'reddit-title', siteLink(feed)));
+}
+
+// Put freshly loaded articles into a column, replacing whatever was there.
+function setColumnItems(colId, ul) {
+  const col = document.getElementById(colId);
+  if (!col) return;
+  const area = col.querySelector('.feed-loading, .feed-error, .feed-items');
+  if (area) area.replaceWith(ul);
+  else col.insertBefore(ul, col.querySelector('.feed-empty-filter'));
+  applyPaywallAll(ul);
+  applyTimeFilter();
+}
+
+// A load failed. If the column already shows articles from an earlier load,
+// keep them and just flag it; otherwise show the error with a Retry button.
+function setColumnError(colId, message) {
+  const col = document.getElementById(colId);
+  if (!col) return;
+  if (col.querySelector('.feed-items')) {
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setHealth(colId, 'red', `Refresh failed at ${time} — showing earlier items`);
+    return;
+  }
+  const div = document.createElement('div');
+  div.className = 'feed-error';
+  div.textContent = message;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'feed-retry';
+  btn.dataset.col = colId;
+  btn.textContent = 'Retry';
+  div.appendChild(btn);
+  const area = col.querySelector('.feed-loading, .feed-error');
+  if (area) area.replaceWith(div);
+  else col.insertBefore(div, col.querySelector('.feed-empty-filter'));
+  updateHealth(colId, 'error');
+}
+
+// Reload a single column (the Retry button).
+function retryColumn(colId) {
+  const col = document.getElementById(colId);
+  const area = col && col.querySelector('.feed-error');
+  if (area) {
+    const loading = document.createElement('div');
+    loading.className = 'feed-loading';
+    loading.textContent = 'Loading…';
+    area.replaceWith(loading);
+  }
+  const [kind, idx] = colId.split('-');
+  if (colId === 'whats-hot') return loadWhatsHot(refreshGen);
+  if (kind === 'feed') return loadRSSFeed(RSS_FEEDS[+idx], +idx, refreshGen);
+  if (kind === 'reddit') return loadRedditFeed(REDDIT_FEEDS[+idx], +idx, refreshGen);
 }
 
 // ═══════════════════════════════════════════
 // LOAD RSS FEEDS
 // ═══════════════════════════════════════════
+// Each loader resolves true on success, false on failure.
 async function loadRSSFeed(feed, index, gen) {
   const colId = `feed-${index}`;
-  const col = document.getElementById(colId);
-  const contentArea = col.querySelector('.feed-loading, .feed-error, .feed-items');
   try {
     const xml = await fetchWithProxy(feed.rss);
-    if (gen !== refreshGen) return; // a newer refresh has replaced this column
+    if (gen !== refreshGen) return false; // a newer refresh has taken over
     const items = parseRSS(xml).slice(0, feed.max);
     if (items.length === 0) {
-      contentArea.outerHTML = `<div class="feed-error">No items found</div>`;
-      updateHealth(colId, 'error');
-      return;
+      setColumnError(colId, 'No items found');
+      return false;
     }
     const ul = document.createElement('ul');
     ul.className = 'feed-items';
+    let newestTs = 0;
     items.forEach(item => {
       const li = document.createElement('li');
       li.className = 'feed-item';
       const ts = parseDate(item.pubDate);
       if (ts) li.setAttribute('data-timestamp', ts);
+      if (ts > newestTs) newestTs = ts;
       const age = timeAgo(item.pubDate);
       const ageSpan = age ? `<span class="item-age">${age}</span>` : '';
       li.innerHTML = itemLink(item.link, item.title, truncate(item.title, 90, 87), ageSpan);
       ul.appendChild(li);
     });
-    if (contentArea) contentArea.replaceWith(ul);
-    updateHealth(colId, 'ok', items[0]?.pubDate);
-    applyTimeFilter();
+    setColumnItems(colId, ul);
+    // Health uses the newest item, not the first: ranked feeds (Hacker News,
+    // Bing's Reuters results) don't list newest first.
+    updateHealth(colId, 'ok', newestTs || null);
+    return true;
   } catch {
-    if (gen !== refreshGen) return;
-    if (contentArea) contentArea.outerHTML = `<div class="feed-error">Failed to load feed</div>`;
-    updateHealth(colId, 'error');
+    if (gen !== refreshGen) return false;
+    setColumnError(colId, 'Failed to load feed');
+    return false;
   }
 }
 
@@ -888,44 +958,41 @@ function isUsablePost(c) {
   return c.kind === 't3' && !c.data.stickied && typeof c.data.created_utc === 'number' && c.data.title;
 }
 
+// Score and comment counts are not shown: Arctic Shift freezes them at the
+// moment it archives a post, so they are almost always ▲1 / 0.
 async function loadRedditFeed(feed, index, gen) {
   const colId = `reddit-${index}`;
-  const col = document.getElementById(colId);
-  const contentArea = col.querySelector('.feed-loading, .feed-error, .feed-items');
   try {
     const data = await fetchRedditJSON(feed.subreddit, { limit: feed.max });
-    if (gen !== refreshGen) return; // a newer refresh has replaced this column
+    if (gen !== refreshGen) return false; // a newer refresh has taken over
     const posts = (data?.data?.children || []).filter(isUsablePost).slice(0, feed.max);
-    if (!data?.data?.children || posts.length === 0) {
-      if (contentArea) contentArea.outerHTML = `<div class="feed-error">${data ? 'No posts found' : 'Failed to load'}</div>`;
-      updateHealth(colId, 'error');
-      return;
+    if (posts.length === 0) {
+      setColumnError(colId, data ? 'No posts found' : 'Failed to load');
+      return false;
     }
     const ul = document.createElement('ul');
     ul.className = 'feed-items';
-    let newestDate = null;
+    let newestTs = 0;
     posts.forEach(post => {
       const d = post.data;
       const li = document.createElement('li');
       li.className = 'feed-item';
       const tsMs = d.created_utc * 1000;
       li.setAttribute('data-timestamp', tsMs);
-      if (!newestDate || tsMs > newestDate) newestDate = tsMs;
+      if (tsMs > newestTs) newestTs = tsMs;
       const fullTitle = decodeEntities(d.title);
       const age = timeAgoUnix(d.created_utc);
       const ageSpan = age ? `<span class="item-age">${age}</span>` : '';
-      const score = typeof d.score === 'number' && d.score > 1 ? `<span class="item-score">▲${d.score >= 1000 ? (d.score/1000).toFixed(1)+'k' : d.score}</span>` : '';
-      const comments = typeof d.num_comments === 'number' && d.num_comments > 0 ? `<span class="item-comments">${d.num_comments >= 1000 ? (d.num_comments/1000).toFixed(1)+'k' : d.num_comments}💬</span>` : '';
-      li.innerHTML = itemLink(redditLink(d), fullTitle, truncate(fullTitle, 90, 87), score + comments + ageSpan);
+      li.innerHTML = itemLink(redditLink(d), fullTitle, truncate(fullTitle, 90, 87), ageSpan);
       ul.appendChild(li);
     });
-    if (contentArea) contentArea.replaceWith(ul);
-    updateHealth(colId, 'ok', newestDate ? new Date(newestDate).toISOString() : null);
-    applyTimeFilter();
+    setColumnItems(colId, ul);
+    updateHealth(colId, 'ok', newestTs || null);
+    return true;
   } catch {
-    if (gen !== refreshGen) return;
-    if (contentArea) contentArea.outerHTML = `<div class="feed-error">Failed to load</div>`;
-    updateHealth(colId, 'error');
+    if (gen !== refreshGen) return false;
+    setColumnError(colId, 'Failed to load');
+    return false;
   }
 }
 
@@ -934,8 +1001,6 @@ async function loadRedditFeed(feed, index, gen) {
 // ═══════════════════════════════════════════
 async function loadWhatsHot(gen) {
   const colId = 'whats-hot';
-  const col = document.getElementById(colId);
-  const contentArea = col.querySelector('.feed-loading, .feed-error, .feed-items');
 
   const allItems = [];
   const seenUrls = new Set();
@@ -1030,9 +1095,8 @@ async function loadWhatsHot(gen) {
     .slice(0, 10);
 
   if (hotItems.length === 0) {
-    if (contentArea) contentArea.outerHTML = `<div class="feed-error">No hot items found</div>`;
-    updateHealth(colId, 'error');
-    return;
+    setColumnError(colId, 'No hot items found');
+    return false;
   }
 
   const ul = document.createElement('ul');
@@ -1050,27 +1114,47 @@ async function loadWhatsHot(gen) {
     ul.appendChild(li);
   });
 
-  if (contentArea) contentArea.replaceWith(ul);
-  updateHealth(colId, 'ok', hotItems[0]?.pubDate);
-  applyTimeFilter();
+  setColumnItems(colId, ul);
+  updateHealth(colId, 'ok', hotItems[0]?.pubDate); // sorted newest first
+  return true;
 }
 
 // ═══════════════════════════════════════════
 // CONTROLS
 // ═══════════════════════════════════════════
-function toggleDark() {
-  document.body.classList.toggle('dark');
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+// The <head> script already set the starting theme; this keeps the button,
+// the theme-color meta (Safari's toolbar / status bar tint) and the class in sync.
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
   const btn = document.getElementById('darkBtn');
-  btn.classList.toggle('active');
-  btn.textContent = document.body.classList.contains('dark') ? 'Light' : 'Dark';
-  storeSet('thesignal-dark', document.body.classList.contains('dark'));
+  btn.classList.toggle('active', dark);
+  btn.setAttribute('aria-pressed', String(dark));
+  btn.textContent = dark ? 'Light' : 'Dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#111111' : '#ffffff';
 }
 
+function toggleDark() {
+  const dark = !document.documentElement.classList.contains('dark');
+  applyTheme(dark);
+  // Choosing the same theme as the system goes back to following the system.
+  if (dark === systemDark.matches) storeRemove('thesignal-dark');
+  else storeSet('thesignal-dark', dark);
+}
+
+// Follow the system setting live unless the user picked a theme themselves.
+systemDark.addEventListener('change', e => {
+  if (storeGet('thesignal-dark') === null) applyTheme(e.matches);
+});
+
 function toggleCompact() {
-  document.body.classList.toggle('compact');
+  const compact = document.documentElement.classList.toggle('compact');
   const btn = document.getElementById('compactBtn');
-  btn.classList.toggle('active');
-  storeSet('thesignal-compact', document.body.classList.contains('compact'));
+  btn.classList.toggle('active', compact);
+  btn.setAttribute('aria-pressed', String(compact));
+  storeSet('thesignal-compact', compact);
 }
 
 // ═══════════════════════════════════════════
@@ -1108,22 +1192,15 @@ function applyPaywallTo(a) {
   }
   a.href = (paywallBypass && isPaywalled(orig)) ? wrapPaywall(orig) : orig;
 }
+// setColumnItems() calls this for each column as its articles arrive.
 function applyPaywallAll(root) { (root || document).querySelectorAll('.feed-item a[href]').forEach(applyPaywallTo); }
-
-// Catch links as feeds load in asynchronously.
-const _paywallObserver = new MutationObserver(muts => {
-  for (const m of muts) for (const n of m.addedNodes) {
-    if (n.nodeType !== 1) continue;
-    if (n.matches && n.matches('.feed-item a[href]')) applyPaywallTo(n);
-    if (n.querySelectorAll) n.querySelectorAll('.feed-item a[href]').forEach(applyPaywallTo);
-  }
-});
 
 function togglePaywall() {
   paywallBypass = !paywallBypass;
   storeSet('thesignal-paywall', paywallBypass);
   const btn = document.getElementById('paywallBtn');
   btn.classList.toggle('active', paywallBypass);
+  btn.setAttribute('aria-pressed', String(paywallBypass));
   applyPaywallAll(); // live-update every link already on the page
 }
 
@@ -1131,18 +1208,31 @@ function togglePaywall() {
 // drop their results instead of writing into (or recoloring) the new columns.
 let refreshGen = 0;
 
+const REFRESH_MS = 10 * 60 * 1000;
+let lastRefreshStart = 0;
+
 async function refreshAll() {
   const gen = ++refreshGen;
-  renderGrid();
+  lastRefreshStart = Date.now();
+  // Build the columns only once; later refreshes update them in place.
+  if (!document.getElementById('whats-hot')) renderGrid();
   renderDeadDrop();
-  await Promise.allSettled([
+  const results = await Promise.allSettled([
     loadWhatsHot(gen),
     ...RSS_FEEDS.map((feed, i) => loadRSSFeed(feed, i, gen)),
     ...REDDIT_FEEDS.map((feed, i) => loadRedditFeed(feed, i, gen))
   ]);
   if (gen !== refreshGen) return;
+  const loaded = results.filter(r => r.status === 'fulfilled' && r.value === true).length;
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   document.getElementById('lastUpdated').textContent =
-    'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    loaded ? `Updated ${time}` : `Couldn't refresh at ${time}`;
+}
+
+// Auto-refresh every 10 minutes, but only while the page is on screen. Coming
+// back to a stale page (e.g. reopening the Home Screen app) refreshes at once.
+function refreshIfStale() {
+  if (!document.hidden && Date.now() - lastRefreshStart >= REFRESH_MS) refreshAll();
 }
 
 
@@ -1538,21 +1628,32 @@ function renderDeadDrop() {
 // INIT
 // ═══════════════════════════════════════════
 (function init() {
-  if (storeGet('thesignal-dark') === 'true') {
-    document.body.classList.add('dark');
-    document.getElementById('darkBtn').classList.add('active');
-    document.getElementById('darkBtn').textContent = 'Light';
-  }
-  if (storeGet('thesignal-compact') === 'true') {
-    document.body.classList.add('compact');
-    document.getElementById('compactBtn').classList.add('active');
-  }
-  // Paywall bypass (default ON). Start the observer BEFORE feeds load so it
-  // catches every article link as it streams in.
-  document.getElementById('paywallBtn').classList.toggle('active', paywallBypass);
-  _paywallObserver.observe(document.body, { childList: true, subtree: true });
+  // Theme and compact classes were applied in <head>; sync the buttons.
+  applyTheme(document.documentElement.classList.contains('dark'));
+  const compact = document.documentElement.classList.contains('compact');
+  const compactBtn = document.getElementById('compactBtn');
+  compactBtn.classList.toggle('active', compact);
+  compactBtn.setAttribute('aria-pressed', String(compact));
+
+  // Paywall bypass (default ON).
+  const paywallBtn = document.getElementById('paywallBtn');
+  paywallBtn.classList.toggle('active', paywallBypass);
+  paywallBtn.setAttribute('aria-pressed', String(paywallBypass));
+
+  // Restore the last time filter.
+  setTimeFilter(parseInt(storeGet('thesignal-timefilter'), 10) || 0);
+
+  // Column clicks: Retry buttons, and tapping a header to show its health status.
+  document.getElementById('feedGrid').addEventListener('click', e => {
+    const retry = e.target.closest('.feed-retry');
+    if (retry) return retryColumn(retry.dataset.col);
+    const left = e.target.closest('.feed-header-left');
+    if (left) left.parentElement.classList.toggle('show-status');
+  });
+
   refreshAll();
-  setInterval(refreshAll, 600000);
+  setInterval(refreshIfStale, 60 * 1000);
+  document.addEventListener('visibilitychange', refreshIfStale);
 })();
 </script>
 
